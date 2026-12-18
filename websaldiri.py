@@ -19,7 +19,7 @@ MAX_BYTES = 500 * 1024 * 1024
 CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 LINE = re.compile(r'^(?P<ip>\S+) \S+ \S+ \[(?P<ts>[^\]]+)\] "(?P<method>[A-Z]+) (?P<path>\S+)[^"]*" (?P<code>\d{3}) \S+(?: "[^"]*" "(?P<ua>[^"]*)")?')
 SIGS = {
-    "sqli": re.compile(r"(union(\s|/\*.*?\*/)+select|select\s.+\sfrom|'\s*or\s*'?1'?\s*=\s*'?1|--\s|;\s*drop\s|sleep\(\d|benchmark\(|information_schema|0x[0-9a-f]{8,})", re.I),
+    "sqli": re.compile(r"(union(\s|/\*.*?\*/)+select|select(?:\s|/\*.*?\*/)+(?:\*|[\w.,`()]+)(?:\s|/\*.*?\*/)+from(?:\s|/\*.*?\*/)+[\w.`]+|'\s*or\s*'?1'?\s*=\s*'?1|--\s|;\s*drop\s|sleep\(\d|benchmark\(|information_schema|0x[0-9a-f]{8,})", re.I),
     "xss": re.compile(r"(<script|javascript:|onerror\s*=|onload\s*=|<img[^>]+src|alert\(|document\.cookie)", re.I),
     "traversal": re.compile(r"(\.\./|\.\.\\|%2e%2e|/etc/passwd|/etc/shadow|boot\.ini|win\.ini)", re.I),
     "cmd-injection": re.compile(r"(;|\|\||&&|`|\$\()\s*(cat|ls|id|whoami|wget|curl|nc|bash|sh|powershell)\b", re.I),

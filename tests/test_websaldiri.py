@@ -44,6 +44,22 @@ class Tests(unittest.TestCase):
         r = [{"ip": "1.1.1.1", "method": "GET", "path": "/f?x=%252e%252e%252fetc/passwd", "code": "200", "ua": "x"}]
         self.assertTrue(any(a["tur"] == "traversal" for a in w.analyze(r)))
 
+    def test_benign_requests_not_flagged(self):
+        benign = ["/search?q=please+select+an+item+from+the+list", "/blog/how-to-use-union-select-tutorial",
+                  "/search?q=O%27Reilly+books", "/product?id=12&name=a--b", "/api/items?sort=name--desc",
+                  "/article/ls-and-cat-commands", "/news?title=cats+%26+dogs", "/files/report--final.pdf"]
+        for path in benign:
+            r = [{"ip": "192.0.2.1", "method": "GET", "path": path, "code": "200", "ua": "Mozilla/5.0"}]
+            self.assertEqual(w.analyze(r), [], path)
+
+    def test_real_sqli_variants_still_flagged(self):
+        evil = ["/i?id=1+union+select+null,null--", "/i?id=1%20UNION%20ALL%20SELECT%20password%20FROM%20users",
+                "/i?q=x'+or+'1'='1", "/i?id=1;select+*+from+users", "/i?id=1+select/**/pass/**/from/**/users",
+                "/i?id=1+and+sleep(5)", "/i?x=information_schema.tables"]
+        for path in evil:
+            r = [{"ip": "203.0.113.1", "method": "GET", "path": path, "code": "200", "ua": "x"}]
+            self.assertTrue(any(a["tur"] == "sqli" for a in w.analyze(r)), path)
+
     def test_cli(self):
         self.assertEqual(w.main([str(S)]), 1)
         self.assertEqual(w.main([str(S.parent / "yok")]), 2)
